@@ -186,6 +186,7 @@ function prune(){var c=dn(today())-30;Object.keys(S.t||{}).forEach(function(k){i
 function tag(P){return '<span class="tag '+(P?'p':'w')+'">'+(P?'Pesanan':'Warung')+'</span>'}
 function drl(d){var n=ago(d);return n===1?'dari kemarin':'dari '+n+' hari lalu'}
 var tTxt='';
+function hdel(i){if(S.h&&S.h[i]){S.h.splice(i,1);save()}show()}
 function rp(n){return 'Rp '+Number(n).toLocaleString('id-ID')}
 function due(w){return w.log.reduce(function(s,r){return s+(r.rp>0&&!r.lunas?r.rp:0)},0)}
 function cpt(t,b){try{navigator.clipboard.writeText(t)}catch(e){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e2){}ta.remove()}var o=b.textContent;b.textContent='Tersalin';setTimeout(function(){b.textContent=o},1500)}
@@ -289,13 +290,13 @@ function listRH(){
   L.forEach(function(h){tot+=h.pcs;if(h.ok)ok+=h.pcs});
   var mn=iso(new Date(Date.now()-30*864e5));
   $('#v').innerHTML=sub(rv,'setRv','Hari ini')+'<label>Tanggal riwayat<input type="date" class="in" value="'+rd+'" min="'+mn+'" max="'+today()+'" onchange="setRd(this.value)"></label>'+(L.length?'<h3 class="note" style="margin:6px 2px 8px"><b style="color:var(--ink)">'+fmt(rd)+'</b> ('+rel(ago(rd)).toLowerCase()+'): '+ok+' dari '+tot+' pcs</h3>'+L.map(function(h){
-    return '<div class="card '+(h.ok?'ok':'nn')+'"><b>'+(h.ok?'<span class="ck">✓</span>':'')+esc(h.nama)+' '+tag(h.k==='p')+'</b><span class="rel m">'+(h.ok?'Siap kirim':'Dihapus')+'</span><small style="grid-column:1/-1">'+h.pcs+' pcs'+(h.cat?'. '+esc(h.cat):'')+'</small></div>'}).join(''):'<p class="empty">Tidak ada riwayat produksi di tanggal ini.</p>')+'<p class="note" style="margin:10px 2px">Riwayat disimpan 30 hari terakhir.</p>';
+    return '<div class="card '+(h.ok?'ok':'nn')+'"><b>'+(h.ok?'<span class="ck">✓</span>':'')+esc(h.nama)+' '+tag(h.k==='p')+'</b><span class="rel m">'+(h.ok?'Siap kirim':'Dihapus')+'</span><small style="grid-column:1/-1">'+h.pcs+' pcs'+(h.cat?'. '+esc(h.cat):'')+'</small><div class="ft"><span></span><button class="lnk" onclick="arm(this,function(){hdel('+S.h.indexOf(h)+')})">Hapus</button></div></div>'}).join(''):'<p class="empty">Tidak ada riwayat produksi di tanggal ini.</p>')+'<p class="note" style="margin:10px 2px">Riwayat disimpan 30 hari terakhir.</p>';
 }
 function listPH(){
   var a=(S.h||[]).filter(function(h){return hsrc(h)==='p'}).slice().reverse();
   a.sort(function(x,y){return x.at<y.at?1:x.at>y.at?-1:0});
   $('#v').innerHTML=sub(pv,'setPv','Aktif')+'<p class="note" style="margin:0 2px 10px">Pesanan yang sudah selesai atau dihapus, 30 hari terakhir. '+a.length+' entri.</p>'+(a.length?a.map(function(h){
-    return '<div class="card '+(h.ok?'ok':'nn')+'"><b>'+(h.ok?'<span class="ck">✓</span>':'')+esc(h.nama)+'</b><span class="rel m">'+(h.ok?'Selesai':'Dihapus')+', '+rel(ago(h.at)).toLowerCase()+'</span><small style="grid-column:1">'+h.pcs+' pcs'+(h.cat?'. '+esc(h.cat):'')+'</small><small style="grid-column:2;text-align:right">'+fmt(h.tgl)+'</small></div>'}).join(''):'<p class="empty">Belum ada riwayat pesanan. Pesanan yang selesai atau dihapus akan tampil di sini selama 30 hari.</p>');
+    return '<div class="card '+(h.ok?'ok':'nn')+'"><b>'+(h.ok?'<span class="ck">✓</span>':'')+esc(h.nama)+'</b><span class="rel m">'+(h.ok?'Selesai':'Dihapus')+', '+rel(ago(h.at)).toLowerCase()+'</span><small style="grid-column:1">'+h.pcs+' pcs'+(h.cat?'. '+esc(h.cat):'')+'</small><small style="grid-column:2;text-align:right">'+fmt(h.tgl)+'</small><div class="ft"><span></span><button class="lnk" onclick="arm(this,function(){hdel('+S.h.indexOf(h)+')})">Hapus</button></div></div>'}).join(''):'<p class="empty">Belum ada riwayat pesanan. Pesanan yang selesai atau dihapus akan tampil di sini selama 30 hari.</p>');
 }
 function other(){
   $('#v').innerHTML='<div class="sec"><h3>Tampilan</h3><div class="seg"><button class="'+(S.th==='light'?'on':'')+'" onclick="setTh(\'light\')">Terang</button><button class="'+(S.th==='dark'?'on':'')+'" onclick="setTh(\'dark\')">Gelap</button><button class="'+(S.th==='auto'?'on':'')+'" onclick="setTh(\'auto\')">Ikuti HP</button></div></div><div class="sec"><h3>Batas warna warung (hari sejak isi terakhir)</h3><div class="row"><label>Kuning mulai<input id="bk" type="number" min="1" class="in" value="'+S.k+'"></label><label>Merah mulai<input id="bm" type="number" min="2" class="in" value="'+S.m+'"></label></div><button class="btn2" onclick="setB()">Simpan batas</button></div>'+
